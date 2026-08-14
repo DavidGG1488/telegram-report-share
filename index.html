@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Поделиться отчетом</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--tg-theme-bg-color, #ffffff);
+      color: var(--tg-theme-text-color, #000000);
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin-bottom: 16px;
+      display: none;
+    }
+    .info-box {
+      background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      text-align: left;
+      font-size: 14px;
+    }
+    button {
+      background-color: var(--tg-theme-button-color, #2481cc);
+      color: var(--tg-theme-button-text-color, #ffffff);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+    }
+    button:active {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img id="screenshot" alt="Скриншот отчета" />
+    <div id="info" class="info-box">Загрузка данных...</div>
+    <button onclick="shareReport()">🚀 Переслать контакту</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand(); // Разворачиваем окно
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('user') || '';
+    const reason = urlParams.get('reason') || '';
+    const photoUrl = urlParams.get('photo') || '';
+
+    const imgEl = document.getElementById('screenshot');
+    if (photoUrl) {
+      imgEl.src = photoUrl;
+      imgEl.style.display = 'block';
+    }
+
+    const captionText = `🚨 Жалоба на пользователя:\nID: ${userId}\nПричина: ${reason}`;
+    document.getElementById('info').innerText = captionText;
+
+    function shareReport() {
+      // Подготавливаем ссылку для отправки
+      const fullText = photoUrl 
+        ? `${captionText}\n\n🖼 Скриншот: ${photoUrl}` 
+        : captionText;
+        
+      const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(fullText)}`;
+      tg.openTelegramLink(shareUrl);
+    }
+  </script>
+</body>
+</html>
